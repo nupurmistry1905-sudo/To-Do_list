@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="taskApp">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AngularJS Task Manager</title>
+    <!-- Include AngularJS Library via CDN -->
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+    <style>
+        
+        body { 
+            font-family: Arial, sans-serif; 
+            margin: 40px; 
+            background-color: #f4f4f9; 
+        }
+        
+        .container { 
+            max-width: 400px; 
+            background: white; 
+            padding: 20px; 
+            border-radius: 8px; 
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1); 
+        }
+        
+        .completed { 
+            text-decoration: line-through; 
+            color: #888; 
+        }
+        
+        ul { 
+            list-style-type: none; 
+            padding: 0; 
+        }
+        
+        li { 
+            padding: 10px; 
+            border-bottom: 1px solid #eee; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+        }
+        
+        input[type="text"] { 
+            width: 70%; 
+            padding: 8px; 
+            margin-right: 5px; 
+        }
+        
+        button { 
+            padding: 8px 12px; 
+            cursor: pointer; 
+        }
+        
+        .delete-btn { 
+            background: #ff4d4d; 
+            color: white; 
+            border: none; 
+            border-radius: 4px; 
+            padding: 4px 8px; 
+        }
+
+    </style>
+
+</head>
+
+<body ng-controller="TaskController">
+
+    <div class="container">
+
+        <h2>My Tasks ({{ getRemainingTasks() }} left)</h2>
+
+        <!-- Input Form -->
+        <form ng-submit="addTask()">
+
+            <input type="text" ng-model="newTaskText" placeholder="Add a new task..." required>
+            
+            <button type="submit">Add</button>
+
+        </form>
+
+        <!-- Task List -->
+        <ul>
+
+            <li ng-repeat="task in tasks">
+                
+                <label>
+                    
+                    <input type="checkbox" ng-model="task.done">
+                    
+                    <span ng-class="{'completed': task.done}">{{ task.text }}</span>
+                
+                </label>
+                
+                
+                <button class="delete-btn" ng-click="deleteTask($index)">X</button>
+            
+            </li>
+        
+        </ul>
+    
+    </div>
+
+    <script>
+
+        // 1. Define the AngularJS Application Module
+        var app = angular.module('taskApp', []);
+
+        // 2. Define the Controller
+        app.controller('TaskController', function($scope) {
+
+            // Initial Seed Data
+            $scope.tasks = [
+                { text: 'Learn AngularJS basics', done: true },
+                { text: 'Build a sample application', done: false },
+                { text: 'Migrate to modern Angular', done: false }
+            ];
+
+            // Action: Add a new task
+            $scope.addTask = function() {
+                if ($scope.newTaskText.trim() !== '') {
+                    $scope.tasks.push({
+                        text: $scope.newTaskText,
+                        done: false
+                    });
+                    $scope.newTaskText = ''; // Clear input field
+                }
+            };
+
+            // Action: Delete a task using its index
+            $scope.deleteTask = function(index) {
+                $scope.tasks.splice(index, 1);
+            };
+
+            // Helper: Count remaining active tasks
+            $scope.getRemainingTasks = function() {
+                var count = 0;
+                angular.forEach($scope.tasks, function(task) {
+                    if (!task.done) count++;
+                });
+                return count;
+            };
+        });
+
+    </script>
+    
+</body>
+</html>
